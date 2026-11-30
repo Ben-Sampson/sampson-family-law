@@ -39,7 +39,7 @@ function syncPrior(){if(!prior||!details)return;const on=prior.value==='yes';det
 if(prior){prior.addEventListener('change',syncPrior);syncPrior();}
 const y=$('#yr');if(y)y.textContent=new Date().getFullYear();
 })();
-// character galleries: crossfade + Ken Burns (CSS), ~5s/slide, pause on hover/focus/button, reduced motion = no autoplay
+// character galleries: crossfade + Ken Burns (CSS), ~5s/slide, pause while mouse moves (resumes after 3s idle), keyboard focus, or button, reduced motion = no autoplay
 (()=>{document.querySelectorAll('.gallery').forEach(g=>{const sl=[...g.querySelectorAll('.g-slide')];if(sl.length<2)return;
  const dots=g.querySelector('.dots'),pb=g.querySelector('.g-pause');let i=0,t,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,hover=false;
  sl.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Show photo '+(k+1)+' of '+sl.length);b.addEventListener('click',()=>go(k,1));dots.appendChild(b)});
@@ -48,8 +48,10 @@ const y=$('#yr');if(y)y.textContent=new Date().getFullYear();
  function arm(){clearTimeout(t);if(!paused&&!hover)t=setTimeout(()=>go(i+1),+g.dataset.interval||5000)}
  function setP(v){paused=v;pb.textContent=v?'▶':'❚❚';pb.setAttribute('aria-label',v?'Play slideshow':'Pause slideshow');arm()}
  g.querySelector('.prev').addEventListener('click',()=>go(i-1,1));g.querySelector('.next').addEventListener('click',()=>go(i+1,1));pb.addEventListener('click',()=>setP(!paused));
- g.addEventListener('mouseenter',()=>{hover=true;clearTimeout(t)});g.addEventListener('mouseleave',()=>{hover=false;arm()});
- g.addEventListener('focusin',()=>{hover=true;clearTimeout(t)});g.addEventListener('focusout',()=>{hover=false;arm()});
+ // hover pauses only while the mouse is moving; a resting cursor resumes after 3s. Focus pauses only for keyboard focus.
+ let idle;const wake=()=>{hover=true;clearTimeout(t);clearTimeout(idle);idle=setTimeout(()=>{hover=false;arm()},3000)};
+ g.addEventListener('mousemove',wake);g.addEventListener('mouseleave',()=>{clearTimeout(idle);hover=false;arm()});
+ g.addEventListener('focusin',e=>{let kb=false;try{kb=e.target.matches(':focus-visible')}catch(_){}if(kb){hover=true;clearTimeout(t);clearTimeout(idle)}});g.addEventListener('focusout',()=>{hover=false;arm()});
  g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,1);if(e.key==='ArrowRight')go(i+1,1)});
  setP(paused);go(0)})})();
 (()=>{const pf=document.querySelector('#pay-form');if(pf)pf.addEventListener('submit',e=>{e.preventDefault();pf.reset();const n=document.querySelector('#pay-notice');n.classList.add('show');n.focus()})})();

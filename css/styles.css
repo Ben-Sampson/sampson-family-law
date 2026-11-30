@@ -245,13 +245,24 @@ footer .brand{color:#fff;margin-bottom:18px}footer .brand-sub{color:var(--gold-2
 .showcase .g-slide img{object-position:50% 35%}
 .showcase .g-slide.active img{animation-duration:10s}
 .sc-caps{display:grid;background:#071a2e;color:#e9eef4}
-.sc-cap{grid-area:1/1;padding:18px 22px 22px;opacity:0;visibility:hidden;transition:opacity 1s ease,visibility 1s}
-.sc-cap.active{opacity:1;visibility:visible}
+.sc-cap{grid-area:1/1;padding:18px 22px 22px;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility .4s}
+.sc-cap.active{opacity:1;visibility:visible;transition:opacity .7s ease .4s,visibility 0s}
 .sc-cap b{display:block;font-family:var(--serif);font-weight:500;font-size:1.4rem;color:#fff;line-height:1.2}
 .sc-cap .sc-sub{display:block;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sand);margin:4px 0 8px}
 .sc-cap p{margin:0;font-size:.98rem;line-height:1.55;overflow-wrap:break-word}
 @media (max-width:640px){.showcase{max-width:100%;margin-bottom:30px}.sc-cap{padding:16px 18px 20px}.sc-cap p{font-size:.95rem}}
 @media (prefers-reduced-motion:reduce){.sc-cap{transition:none}}
+.showcase{scroll-margin-top:110px}
+@media (min-width:1000px){
+.showcase{max-width:min(1120px,94vw);display:grid;grid-template-columns:auto 1fr;align-items:stretch}
+.showcase .sc-photo{height:min(76vh,760px);aspect-ratio:4/5}
+.showcase .g-slides{aspect-ratio:auto;height:100%}
+.showcase .sc-caps{align-content:center}
+.showcase .sc-cap{padding:48px 52px}
+.showcase .sc-cap b{font-size:2.4rem}
+.showcase .sc-cap .sc-sub{font-size:.85rem;margin:8px 0 18px}
+.showcase .sc-cap p{font-size:1.3rem;line-height:1.6}}
+
 @media (prefers-reduced-motion:reduce){.g-slide.active img{animation:none!important;transform:none}}
 html,body{overflow-x:clip}
 /* payments (demo) */

@@ -90,13 +90,13 @@ def gallery(p,r="../"):
     ctrl='' if len(p["gallery"])<2 else '<div class="g-ctrl"><button class="arrow prev" type="button" aria-label="Previous photo">←</button><div class="dots" role="tablist" aria-label="Choose photo"></div><button class="arrow next" type="button" aria-label="Next photo">→</button><button class="g-pause" type="button" aria-label="Pause slideshow">❚❚</button></div>'
     return f'<div class="gallery" aria-roledescription="carousel" aria-label="Photos of {p["name"]}"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div>'
 
-def showcase(items,label,r="",interval=9000):
+def showcase(items,label,r="",interval=9000,sid=""):
     """Auto-rotating photo slideshow with a caption panel. items: (img path under img/, alt, name, sub, blurb)."""
     n=len(items)
     sl="".join(f'<figure class="g-slide{" active" if i==0 else ""}" role="group" aria-roledescription="slide" aria-label="{i+1} of {n}: {nm}"><img src="{r}img/{src}" alt="{alt}" width="675" height="900" {"" if i==0 else "loading=lazy "}decoding="async"></figure>' for i,(src,alt,nm,sub,bl) in enumerate(items))
     caps="".join(f'<div class="sc-cap{" active" if i==0 else ""}"{"" if i==0 else " aria-hidden=true"}><b>{nm}</b><span class="sc-sub">{sub}</span><p>{bl}</p></div>' for i,(src,alt,nm,sub,bl) in enumerate(items))
     ctrl='<div class="g-ctrl"><button class="arrow prev" type="button" aria-label="Previous photo">←</button><div class="dots" role="tablist" aria-label="Choose photo"></div><button class="arrow next" type="button" aria-label="Next photo">→</button><button class="g-pause" type="button" aria-label="Pause slideshow">❚❚</button></div>'
-    return f'<div class="gallery showcase reveal" data-interval="{interval}" aria-roledescription="carousel" aria-label="{label}"><div class="sc-photo"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div><div class="sc-caps" aria-live="off">{caps}</div></div>'
+    return f'<div{f' id="{sid}"' if sid else ""} class="gallery showcase reveal" data-interval="{interval}" aria-roledescription="carousel" aria-label="{label}"><div class="sc-photo"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div><div class="sc-caps" aria-live="off">{caps}</div></div>'
 
 def person_card(p,r=""):
     src,alt,_=p["gallery"][0]; sub=p.get("role") or p.get("place")
@@ -218,7 +218,7 @@ for p in PEOPLE:
 
 r=""
 pages["team.html"]=("Our Team",hero("Our Team","A small team that answers the phone, knows your file, and keeps your case moving.",['<a href="index.html">Home</a>','<a href="about.html">Our Firm</a>',"Our Team"],"bg/courtroom-wide.jpg")+f'''
-<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["role"],p["blurb"]) for p in STAFF],"Photos of the Sampson Family Law team")}<div class="people">{"".join(person_card(p) for p in STAFF)}</div>
+<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["role"],p["blurb"]) for p in STAFF],"Photos of the Sampson Family Law team",sid="team-photos")}<div class="people">{"".join(person_card(p) for p in STAFF)}</div>
 <p class="fine" style="text-align:center;margin-top:30px">Photos used with permission.</p></div></section>{cta()}''',"")
 
 pages["about.html"]=("About the Firm",hero("About Sampson Family Law","A small Tulsa practice that values clarity, steadiness, and preparation.",['<a href="index.html">Home</a>',"About"],"bg/beach-hero.jpg")+f'''
@@ -234,7 +234,7 @@ pages["about.html"]=("About the Firm",hero("About Sampson Family Law","A small T
 <li><strong>Not present:</strong> any bar number, license, real award, real review, or real intake system. (The contact form emails the student presenter for a live class demo; please don't send sensitive information.)</li></ul></div></section>{cta()}''',"")
 
 pages["testimonials.html"]=("Client Stories",hero("Client Stories","Words from clients we have been glad to help.",['<a href="index.html">Home</a>','<a href="about.html">Our Firm</a>',"Client Stories"],"bg/beach-palms.jpg")+f'''
-<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["place"],p["blurb"]) for p in CLIENTS],"Photos of our clients")}<div class="stories">{"".join(f'<article class="story reveal"><a href="people/{p["slug"]}.html" tabindex="-1" aria-hidden="true"><img src="img/{p["gallery"][0][0]}" alt="" loading="lazy"></a><div><span class="eyebrow">{AREA_NAME[p["area"]]}</span><blockquote>{p["quote"]}</blockquote><cite>{p["name"]}, {p["place"]}</cite><a class="more" href="people/{p["slug"]}.html">Read the story<span class="sr"> of {p["name"]}</span></a></div></article>' for p in CLIENTS)}</div>
+<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["place"],p["blurb"]) for p in CLIENTS],"Photos of our clients",sid="client-photos")}<div class="stories">{"".join(f'<article class="story reveal"><a href="people/{p["slug"]}.html" tabindex="-1" aria-hidden="true"><img src="img/{p["gallery"][0][0]}" alt="" loading="lazy"></a><div><span class="eyebrow">{AREA_NAME[p["area"]]}</span><blockquote>{p["quote"]}</blockquote><cite>{p["name"]}, {p["place"]}</cite><a class="more" href="people/{p["slug"]}.html">Read the story<span class="sr"> of {p["name"]}</span></a></div></article>' for p in CLIENTS)}</div>
 <p class="fine" style="text-align:center;margin-top:30px">Past results do not guarantee future outcomes.</p></div></section>{cta()}''',"")
 
 # ---------- INSIGHTS
