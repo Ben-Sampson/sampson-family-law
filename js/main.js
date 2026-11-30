@@ -43,7 +43,7 @@ const y=$('#yr');if(y)y.textContent=new Date().getFullYear();
  const dots=g.querySelector('.dots'),pb=g.querySelector('.g-pause');let i=0,t,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,hover=false;
  sl.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Show photo '+(k+1)+' of '+sl.length);b.addEventListener('click',()=>go(k));dots.appendChild(b)});
  function go(n){i=(n+sl.length)%sl.length;sl.forEach((s,k)=>{s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k!==i)});[...dots.children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));arm()}
- function arm(){clearTimeout(t);if(!paused&&!hover)t=setTimeout(()=>go(i+1),5000)}
+ function arm(){clearTimeout(t);if(!paused&&!hover)t=setTimeout(()=>go(i+1),+g.dataset.interval||5000)}
  function setP(v){paused=v;pb.textContent=v?'▶':'❚❚';pb.setAttribute('aria-label',v?'Play slideshow':'Pause slideshow');arm()}
  g.querySelector('.prev').addEventListener('click',()=>go(i-1));g.querySelector('.next').addEventListener('click',()=>go(i+1));pb.addEventListener('click',()=>setP(!paused));
  g.addEventListener('mouseenter',()=>{hover=true;clearTimeout(t)});g.addEventListener('mouseleave',()=>{hover=false;arm()});

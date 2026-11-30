@@ -239,6 +239,12 @@ footer .brand{color:#fff;margin-bottom:18px}footer .brand-sub{color:var(--gold-2
 .s.navy{background:var(--navy)}
 @media (max-width:960px){.ph-grid{grid-template-columns:1fr;gap:36px}.people{grid-template-columns:1fr 1fr}.story{grid-template-columns:1fr}.story>div{padding:0 26px 28px}.story img{aspect-ratio:16/11}}
 @media (max-width:640px){.people{grid-template-columns:1fr 1fr;gap:14px}.photo-band{padding:90px 0}}
+.showcase{max-width:440px;margin:0 auto 44px}
+.showcase .g-slide{transition-duration:1s}
+.showcase .g-slide img{object-position:50% 35%}
+.showcase .g-slide.active img{animation-duration:5s}
+.showcase figcaption{font-style:normal}.showcase figcaption b{display:block;font-weight:500;font-size:1.35rem}.showcase figcaption span{display:block;font-family:var(--sans,inherit);font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--sand);margin-top:4px}
+@media (max-width:640px){.showcase{max-width:100%;margin-bottom:30px}}
 @media (prefers-reduced-motion:reduce){.g-slide.active img{animation:none!important;transform:none}}
 html,body{overflow-x:clip}
 /* payments (demo) */
