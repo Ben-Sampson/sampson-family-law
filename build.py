@@ -2,6 +2,8 @@
 Run: python3 build.py   Content lives in content.py; credits come from img/credits.json."""
 import html, re, json, pathlib
 from content import *
+import hashlib
+ASSET_V=hashlib.sha1(pathlib.Path('css/styles.css').read_bytes()+pathlib.Path('js/main.js').read_bytes()).hexdigest()[:8]
 
 PHONE="(918) 555-0142"; TEL="+19185550142"
 ADDR1="1200 S. Fictional Avenue, Suite 555"; ADDR2="Tulsa, OK 74100"
@@ -34,7 +36,7 @@ def shell(path,title,body,desc="",current=""):
 <meta name="robots" content="noindex, nofollow"><title>{title} | Sampson Family Law</title>
 <meta name="description" content="{html.escape(desc or 'A Tulsa law firm handling criminal defense, family law, personal injury, and estate planning.')}">
 <meta name="theme-color" content="#0a2540"><link rel="icon" href="{r}img/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap"><link rel="stylesheet" href="{r}css/styles.css"></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap"><link rel="stylesheet" href="{r}css/styles.css?v={ASSET_V}"></head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="topline" role="note"><div class="container"><span class="tl-note">Fictional firm · TU Law class project · <a href="{r}about.html#disclaimer">About</a></span><span class="tl-right"><span>{ADDR2}</span><span>Mon–Thu 8:30–5:30 · Fri 8:30–4:00</span></span></div></div>
 <header class="site-header"><div class="container nav">
@@ -62,7 +64,7 @@ def shell(path,title,body,desc="",current=""):
 <div class="f-bottom"><span>© <span id="yr">2026</span> Sampson Family Law.</span><span>Built with AI agents · <a href="{r}build-log.html">See how</a></span></div>
 </div></div></footer>
 <button class="to-top" aria-label="Back to top">↑</button>
-<script src="{r}js/main.js"></script></body></html>
+<script src="{r}js/main.js?v={ASSET_V}"></script></body></html>
 '''
 
 def hero(title,sub,crumbs,img="philtower.jpg",r=""):
@@ -88,12 +90,13 @@ def gallery(p,r="../"):
     ctrl='' if len(p["gallery"])<2 else '<div class="g-ctrl"><button class="arrow prev" type="button" aria-label="Previous photo">←</button><div class="dots" role="tablist" aria-label="Choose photo"></div><button class="arrow next" type="button" aria-label="Next photo">→</button><button class="g-pause" type="button" aria-label="Pause slideshow">❚❚</button></div>'
     return f'<div class="gallery" aria-roledescription="carousel" aria-label="Photos of {p["name"]}"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div>'
 
-def showcase(items,label,r="",interval=4000):
-    """Auto-rotating photo slideshow. items: (img path under img/, alt, name, sub)."""
+def showcase(items,label,r="",interval=9000):
+    """Auto-rotating photo slideshow with a caption panel. items: (img path under img/, alt, name, sub, blurb)."""
     n=len(items)
-    sl="".join(f'<figure class="g-slide{" active" if i==0 else ""}" role="group" aria-roledescription="slide" aria-label="{i+1} of {n}: {nm}"><img src="{r}img/{src}" alt="{alt}" width="675" height="900" {"" if i==0 else "loading=lazy "}decoding="async"><figcaption><b>{nm}</b><span>{sub}</span></figcaption></figure>' for i,(src,alt,nm,sub) in enumerate(items))
+    sl="".join(f'<figure class="g-slide{" active" if i==0 else ""}" role="group" aria-roledescription="slide" aria-label="{i+1} of {n}: {nm}"><img src="{r}img/{src}" alt="{alt}" width="675" height="900" {"" if i==0 else "loading=lazy "}decoding="async"></figure>' for i,(src,alt,nm,sub,bl) in enumerate(items))
+    caps="".join(f'<div class="sc-cap{" active" if i==0 else ""}"{"" if i==0 else " aria-hidden=true"}><b>{nm}</b><span class="sc-sub">{sub}</span><p>{bl}</p></div>' for i,(src,alt,nm,sub,bl) in enumerate(items))
     ctrl='<div class="g-ctrl"><button class="arrow prev" type="button" aria-label="Previous photo">←</button><div class="dots" role="tablist" aria-label="Choose photo"></div><button class="arrow next" type="button" aria-label="Next photo">→</button><button class="g-pause" type="button" aria-label="Pause slideshow">❚❚</button></div>'
-    return f'<div class="gallery showcase reveal" data-interval="{interval}" aria-roledescription="carousel" aria-label="{label}"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div>'
+    return f'<div class="gallery showcase reveal" data-interval="{interval}" aria-roledescription="carousel" aria-label="{label}"><div class="sc-photo"><div class="g-slides" aria-live="off">{sl}</div>{ctrl}</div><div class="sc-caps" aria-live="off">{caps}</div></div>'
 
 def person_card(p,r=""):
     src,alt,_=p["gallery"][0]; sub=p.get("role") or p.get("place")
@@ -215,7 +218,7 @@ for p in PEOPLE:
 
 r=""
 pages["team.html"]=("Our Team",hero("Our Team","A small team that answers the phone, knows your file, and keeps your case moving.",['<a href="index.html">Home</a>','<a href="about.html">Our Firm</a>',"Our Team"],"bg/courtroom-wide.jpg")+f'''
-<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["role"]) for p in STAFF],"Photos of the Sampson Family Law team")}<div class="people">{"".join(person_card(p) for p in STAFF)}</div>
+<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["role"],p["blurb"]) for p in STAFF],"Photos of the Sampson Family Law team")}<div class="people">{"".join(person_card(p) for p in STAFF)}</div>
 <p class="fine" style="text-align:center;margin-top:30px">Photos used with permission.</p></div></section>{cta()}''',"")
 
 pages["about.html"]=("About the Firm",hero("About Sampson Family Law","A small Tulsa practice that values clarity, steadiness, and preparation.",['<a href="index.html">Home</a>',"About"],"bg/beach-hero.jpg")+f'''
@@ -231,7 +234,7 @@ pages["about.html"]=("About the Firm",hero("About Sampson Family Law","A small T
 <li><strong>Not present:</strong> any bar number, license, real award, real review, or real intake system. (The contact form emails the student presenter for a live class demo; please don't send sensitive information.)</li></ul></div></section>{cta()}''',"")
 
 pages["testimonials.html"]=("Client Stories",hero("Client Stories","Words from clients we have been glad to help.",['<a href="index.html">Home</a>','<a href="about.html">Our Firm</a>',"Client Stories"],"bg/beach-palms.jpg")+f'''
-<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["place"]) for p in CLIENTS],"Photos of our clients")}<div class="stories">{"".join(f'<article class="story reveal"><a href="people/{p["slug"]}.html" tabindex="-1" aria-hidden="true"><img src="img/{p["gallery"][0][0]}" alt="" loading="lazy"></a><div><span class="eyebrow">{AREA_NAME[p["area"]]}</span><blockquote>{p["quote"]}</blockquote><cite>{p["name"]}, {p["place"]}</cite><a class="more" href="people/{p["slug"]}.html">Read the story<span class="sr"> of {p["name"]}</span></a></div></article>' for p in CLIENTS)}</div>
+<section class="s cream"><div class="container">{showcase([(p["gallery"][0][0],p["gallery"][0][1],p["name"],p["place"],p["blurb"]) for p in CLIENTS],"Photos of our clients")}<div class="stories">{"".join(f'<article class="story reveal"><a href="people/{p["slug"]}.html" tabindex="-1" aria-hidden="true"><img src="img/{p["gallery"][0][0]}" alt="" loading="lazy"></a><div><span class="eyebrow">{AREA_NAME[p["area"]]}</span><blockquote>{p["quote"]}</blockquote><cite>{p["name"]}, {p["place"]}</cite><a class="more" href="people/{p["slug"]}.html">Read the story<span class="sr"> of {p["name"]}</span></a></div></article>' for p in CLIENTS)}</div>
 <p class="fine" style="text-align:center;margin-top:30px">Past results do not guarantee future outcomes.</p></div></section>{cta()}''',"")
 
 # ---------- INSIGHTS

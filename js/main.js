@@ -13,7 +13,8 @@ if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.for
 // carousel
 $$('.carousel').forEach(c=>{const sl=$$('.slide',c),dots=$('.dots',c);let i=0,t;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  sl.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Show testimonial '+(k+1)+' of '+sl.length);b.addEventListener('click',()=>{go(k);restart()});dots.appendChild(b)});
- function go(n){i=(n+sl.length)%sl.length;sl.forEach((s,k)=>{s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k!==i)});$$('button',dots).forEach((b,k)=>b.setAttribute('aria-selected',k===i))}
+ const caps=[...g.querySelectorAll('.sc-cap')],capBox=g.querySelector('.sc-caps');
+ function go(n,user){i=(n+sl.length)%sl.length;sl.forEach((s,k)=>{s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k!==i)});if(capBox){capBox.setAttribute('aria-live',user?'polite':'off');caps.forEach((c,k)=>{c.classList.toggle('active',k===i);c.setAttribute('aria-hidden',k!==i)})}$$('button',dots).forEach((b,k)=>b.setAttribute('aria-selected',k===i))}
  function restart(){clearInterval(t);if(!reduce)t=setInterval(()=>go(i+1),7000)}
  $('.prev',c).addEventListener('click',()=>{go(i-1);restart()});$('.next',c).addEventListener('click',()=>{go(i+1);restart()});
  c.addEventListener('mouseenter',()=>clearInterval(t));c.addEventListener('mouseleave',restart);c.addEventListener('focusin',()=>clearInterval(t));
@@ -41,13 +42,14 @@ const y=$('#yr');if(y)y.textContent=new Date().getFullYear();
 // character galleries: crossfade + Ken Burns (CSS), ~5s/slide, pause on hover/focus/button, reduced motion = no autoplay
 (()=>{document.querySelectorAll('.gallery').forEach(g=>{const sl=[...g.querySelectorAll('.g-slide')];if(sl.length<2)return;
  const dots=g.querySelector('.dots'),pb=g.querySelector('.g-pause');let i=0,t,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,hover=false;
- sl.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Show photo '+(k+1)+' of '+sl.length);b.addEventListener('click',()=>go(k));dots.appendChild(b)});
- function go(n){i=(n+sl.length)%sl.length;sl.forEach((s,k)=>{s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k!==i)});[...dots.children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));arm()}
+ sl.forEach((s,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Show photo '+(k+1)+' of '+sl.length);b.addEventListener('click',()=>go(k,1));dots.appendChild(b)});
+ const caps=[...g.querySelectorAll('.sc-cap')],capBox=g.querySelector('.sc-caps');
+ function go(n,user){i=(n+sl.length)%sl.length;sl.forEach((s,k)=>{s.classList.toggle('active',k===i);s.setAttribute('aria-hidden',k!==i)});if(capBox){capBox.setAttribute('aria-live',user?'polite':'off');caps.forEach((c,k)=>{c.classList.toggle('active',k===i);c.setAttribute('aria-hidden',k!==i)})}[...dots.children].forEach((b,k)=>b.setAttribute('aria-selected',k===i));arm()}
  function arm(){clearTimeout(t);if(!paused&&!hover)t=setTimeout(()=>go(i+1),+g.dataset.interval||5000)}
  function setP(v){paused=v;pb.textContent=v?'▶':'❚❚';pb.setAttribute('aria-label',v?'Play slideshow':'Pause slideshow');arm()}
- g.querySelector('.prev').addEventListener('click',()=>go(i-1));g.querySelector('.next').addEventListener('click',()=>go(i+1));pb.addEventListener('click',()=>setP(!paused));
+ g.querySelector('.prev').addEventListener('click',()=>go(i-1,1));g.querySelector('.next').addEventListener('click',()=>go(i+1,1));pb.addEventListener('click',()=>setP(!paused));
  g.addEventListener('mouseenter',()=>{hover=true;clearTimeout(t)});g.addEventListener('mouseleave',()=>{hover=false;arm()});
  g.addEventListener('focusin',()=>{hover=true;clearTimeout(t)});g.addEventListener('focusout',()=>{hover=false;arm()});
- g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1);if(e.key==='ArrowRight')go(i+1)});
+ g.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')go(i-1,1);if(e.key==='ArrowRight')go(i+1,1)});
  setP(paused);go(0)})})();
 (()=>{const pf=document.querySelector('#pay-form');if(pf)pf.addEventListener('submit',e=>{e.preventDefault();pf.reset();const n=document.querySelector('#pay-notice');n.classList.add('show');n.focus()})})();
